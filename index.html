@@ -1,0 +1,763 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APKMod - Download Premium Apps Free</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .app-card {
+            background: linear-gradient(135deg, #1e2540 0%, #252b45 100%);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .app-card:hover::before {
+            left: 100%;
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-mod {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        }
+
+        .badge-free {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .badge-new {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .badge-premium {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+        }
+
+        .category-chip {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .category-chip:hover, .category-chip.active {
+            background: #00ff88;
+            color: #0a0e27;
+            border-color: #00ff88;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-radius: 50px;
+            padding: 12px 24px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #0a0e27;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e2540 0%, #252b45 100%);
+            border: 2px solid #00ff88;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #0a0e27;
+            padding: 16px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .featured-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .star-rating {
+            color: #ffd700;
+        }
+
+        .trending-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid #00ff88;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .trending-item:hover {
+            background: rgba(0, 255, 136, 0.1);
+            transform: translateX(5px);
+        }
+
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 30px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1f3a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-gray-900 to-gray-800 py-6 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold gradient-text">APKMod</h1>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" class="hover:text-green-400 transition">Home</a>
+                    <a href="#" class="hover:text-green-400 transition">Apps</a>
+                    <a href="#" class="hover:text-green-400 transition">Games</a>
+                    <a href="#" class="hover:text-green-400 transition">Categories</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Search Bar -->
+        <div class="mb-8">
+            <input type="text" id="searchBar" class="search-bar" placeholder="🔍 Search for apps, games, mods...">
+        </div>
+
+        <!-- Category Chips -->
+        <div class="mb-8 overflow-x-auto">
+            <div class="flex space-x-3 pb-2">
+                <button class="category-chip active" data-category="all">All</button>
+                <button class="category-chip" data-category="games">🎮 Games</button>
+                <button class="category-chip" data-category="social">💬 Social</button>
+                <button class="category-chip" data-category="music">🎵 Music</button>
+                <button class="category-chip" data-category="streaming">📺 Streaming</button>
+                <button class="category-chip" data-category="productivity">💼 Productivity</button>
+                <button class="category-chip" data-category="photography">📷 Photography</button>
+                <button class="category-chip" data-category="tools">🔧 Tools</button>
+            </div>
+        </div>
+
+        <!-- Featured Banner -->
+        <div class="featured-banner mb-8">
+            <div class="relative z-10">
+                <span class="badge badge-premium mb-2 inline-block">⭐ Editor's Pick</span>
+                <h2 class="text-3xl font-bold mb-2">Spotify Premium MOD</h2>
+                <p class="mb-4 opacity-90">Unlimited skips, ad-free listening, and offline downloads!</p>
+                <button class="download-btn" onclick="downloadApp('Spotify Premium MOD')">Download Now</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Popular Apps Grid -->
+            <div class="lg:col-span-2">
+                <h2 class="section-title">🔥 Popular Apps</h2>
+                <div id="appGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Apps will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Trending Today -->
+                <div class="mb-8">
+                    <h2 class="section-title">📈 Trending Today</h2>
+                    <div id="trendingList">
+                        <!-- Trending items will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- New Arrivals -->
+                <div>
+                    <h2 class="section-title">🆕 New Arrivals</h2>
+                    <div id="newArrivalsList">
+                        <!-- New arrivals will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="appModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modalTitle" class="text-2xl font-bold"></h2>
+                <button onclick="closeModal()" class="text-3xl hover:text-green-400 transition">&times;</button>
+            </div>
+            <div id="modalBody">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        const apps = [
+            {
+                name: "WhatsApp Plus",
+                category: "social",
+                badge: "MOD",
+                rating: 4.5,
+                size: "45 MB",
+                version: "10.5.2",
+                downloads: "10M+",
+                icon: "💬",
+                features: ["Custom themes", "Hide online status", "Schedule messages", "Anti-delete messages"]
+            },
+            {
+                name: "Instagram Pro",
+                category: "social",
+                badge: "MOD",
+                rating: 4.7,
+                size: "38 MB",
+                version: "12.0.1",
+                downloads: "5M+",
+                icon: "📸",
+                features: ["Download photos & videos", "View stories anonymously", "No ads", "Zoom profile pictures"]
+            },
+            {
+                name: "Minecraft PE",
+                category: "games",
+                badge: "MOD",
+                rating: 4.8,
+                size: "125 MB",
+                version: "1.20.0",
+                downloads: "50M+",
+                icon: "🎮",
+                features: ["Unlimited resources", "All skins unlocked", "No ads", "Multiplayer support"]
+            },
+            {
+                name: "Spotify Premium",
+                category: "music",
+                badge: "MOD",
+                rating: 4.9,
+                size: "32 MB",
+                version: "8.8.0",
+                downloads: "20M+",
+                icon: "🎵",
+                features: ["Unlimited skips", "Ad-free", "Offline downloads", "High quality audio"]
+            },
+            {
+                name: "Netflix MOD",
+                category: "streaming",
+                badge: "MOD",
+                rating: 4.6,
+                size: "55 MB",
+                version: "7.95.0",
+                downloads: "15M+",
+                icon: "📺",
+                features: ["Premium unlocked", "4K streaming", "Download content", "No ads"]
+            },
+            {
+                name: "TikTok Pro",
+                category: "social",
+                badge: "MOD",
+                rating: 4.4,
+                size: "98 MB",
+                version: "28.5.4",
+                downloads: "30M+",
+                icon: "🎬",
+                features: ["Download videos", "No watermark", "Ad-free", "Region unlock"]
+            },
+            {
+                name: "Canva Pro",
+                category: "photography",
+                badge: "MOD",
+                rating: 4.8,
+                size: "42 MB",
+                version: "2.185.0",
+                downloads: "8M+",
+                icon: "🎨",
+                features: ["All templates unlocked", "Premium elements", "No watermark", "Cloud storage"]
+            },
+            {
+                name: "Adobe Lightroom",
+                category: "photography",
+                badge: "MOD",
+                rating: 4.7,
+                size: "125 MB",
+                version: "8.2.1",
+                downloads: "12M+",
+                icon: "📷",
+                features: ["Premium presets", "Advanced editing", "Raw support", "Cloud sync"]
+            },
+            {
+                name: "Microsoft Office",
+                category: "productivity",
+                badge: "MOD",
+                rating: 4.6,
+                size: "215 MB",
+                version: "16.0.15",
+                downloads: "25M+",
+                icon: "📄",
+                features: ["Full suite unlocked", "Cloud storage", "Real-time collaboration", "No ads"]
+            },
+            {
+                name: "Duolingo Plus",
+                category: "productivity",
+                badge: "MOD",
+                rating: 4.5,
+                size: "28 MB",
+                version: "5.95.3",
+                downloads: "18M+",
+                icon: "🦉",
+                features: ["Ad-free learning", "Offline lessons", "Unlimited hearts", "Progress tracking"]
+            },
+            {
+                name: "YouTube Vanced",
+                category: "streaming",
+                badge: "MOD",
+                rating: 4.9,
+                size: "68 MB",
+                version: "17.03.38",
+                downloads: "40M+",
+                icon: "▶️",
+                features: ["No ads", "Background playback", "Picture-in-picture", "Custom themes"]
+            },
+            {
+                name: "PUBG Mobile",
+                category: "games",
+                badge: "MOD",
+                rating: 4.3,
+                size: "685 MB",
+                version: "2.5.0",
+                downloads: "100M+",
+                icon: "🔫",
+                features: ["Aimbot", "ESP hack", "No recoil", "Anti-ban"]
+            },
+            {
+                name: "Telegram X",
+                category: "social",
+                badge: "FREE",
+                rating: 4.7,
+                size: "35 MB",
+                version: "0.25.0",
+                downloads: "10M+",
+                icon: "✈️",
+                features: ["Fast messaging", "Secret chats", "Cloud storage", "Group calls"]
+            },
+            {
+                name: "Nova Launcher",
+                category: "tools",
+                badge: "MOD",
+                rating: 4.8,
+                size: "8 MB",
+                version: "8.0.5",
+                downloads: "50M+",
+                icon: "🚀",
+                features: ["Custom icons", "Gestures", "App drawer", "No ads"]
+            },
+            {
+                name: "Clash of Clans",
+                category: "games",
+                badge: "MOD",
+                rating: 4.6,
+                size: "165 MB",
+                version: "15.0.1",
+                downloads: "500M+",
+                icon: "⚔️",
+                features: ["Unlimited gems", "Max troops", "No build time", "Private server"]
+            },
+            {
+                name: "Snapchat++",
+                category: "social",
+                badge: "MOD",
+                rating: 4.4,
+                size: "72 MB",
+                version: "11.75.0",
+                downloads: "5M+",
+                icon: "👻",
+                features: ["Save snaps", "Unlimited viewing", "Location spoof", "No screenshot alert"]
+            }
+        ];
+
+        const trending = [
+            { name: "Spotify Premium", icon: "🎵", category: "music" },
+            { name: "WhatsApp Plus", icon: "💬", category: "social" },
+            { name: "Minecraft PE", icon: "🎮", category: "games" },
+            { name: "Instagram Pro", icon: "📸", category: "social" },
+            { name: "YouTube Vanced", icon: "▶️", category: "streaming" }
+        ];
+
+        const newArrivals = [
+            { name: "ChatGPT Plus", icon: "🤖", category: "productivity", badge: "NEW" },
+            { name: "Threads MOD", icon: "🧵", category: "social", badge: "NEW" },
+            { name: "CapCut Pro", icon: "🎬", category: "photography", badge: "NEW" },
+            { name: "Bard AI", icon: "🌟", category: "productivity", badge: "NEW" }
+        ];
+
+        let currentCategory = 'all';
+        let currentSearch = '';
+
+        function renderApps() {
+            const appGrid = document.getElementById('appGrid');
+            const filteredApps = apps.filter(app => {
+                const matchesCategory = currentCategory === 'all' || app.category === currentCategory;
+                const matchesSearch = app.name.toLowerCase().includes(currentSearch.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            appGrid.innerHTML = filteredApps.map(app => `
+                <div class="app-card rounded-xl p-4 cursor-pointer" onclick="showAppDetails('${app.name}')">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="app-icon">${app.icon}</div>
+                        <span class="badge badge-${app.badge.toLowerCase()}">${app.badge}</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">${app.name}</h3>
+                    <div class="flex items-center mb-3">
+                        <span class="star-rating mr-2">★★★★★</span>
+                        <span class="text-sm opacity-70">${app.rating}</span>
+                        <span class="text-sm opacity-70 ml-auto">${app.size}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm opacity-70">📥 ${app.downloads}</span>
+                        <button class="download-btn text-sm" onclick="event.stopPropagation(); downloadApp('${app.name}')">Download</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTrending() {
+            const trendingList = document.getElementById('trendingList');
+            trendingList.innerHTML = trending.map((item, index) => `
+                <div class="trending-item" onclick="showAppDetails('${item.name}')">
+                    <div class="flex items-center">
+                        <span class="text-2xl mr-3 font-bold text-green-400">#${index + 1}</span>
+                        <span class="text-2xl mr-3">${item.icon}</span>
+                        <div>
+                            <div class="font-bold">${item.name}</div>
+                            <div class="text-xs opacity-70">${item.category}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNewArrivals() {
+            const newArrivalsList = document.getElementById('newArrivalsList');
+            newArrivalsList.innerHTML = newArrivals.map(item => `
+                <div class="trending-item" onclick="showAppDetails('${item.name}')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <span class="text-2xl mr-3">${item.icon}</span>
+                            <div>
+                                <div class="font-bold">${item.name}</div>
+                                <div class="text-xs opacity-70">${item.category}</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-new">${item.badge}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAppDetails(appName) {
+            const app = apps.find(a => a.name === appName);
+            if (!app) return;
+
+            const modal = document.getElementById('appModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = app.name;
+            modalBody.innerHTML = `
+                <div class="flex items-start mb-6">
+                    <div class="app-icon mr-4" style="width: 80px; height: 80px; font-size: 32px;">${app.icon}</div>
+                    <div class="flex-1">
+                        <span class="badge badge-${app.badge.toLowerCase()} mb-2 inline-block">${app.badge}</span>
+                        <div class="flex items-center mb-2">
+                            <span class="star-rating mr-2 text-xl">★★★★★</span>
+                            <span class="font-bold">${app.rating}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <div class="opacity-70">Size</div>
+                                <div class="font-bold">${app.size}</div>
+                            </div>
+                            <div>
+                                <div class="opacity-70">Version</div>
+                                <div class="font-bold">${app.version}</div>
+                            </div>
+                            <div>
+                                <div class="opacity-70">Downloads</div>
+                                <div class="font-bold">${app.downloads}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h3 class="font-bold mb-3 text-lg">✨ Features</h3>
+                    <ul class="space-y-2">
+                        ${app.features.map(feature => `
+                            <li class="flex items-start">
+                                <span class="text-green-400 mr-2">✓</span>
+                                <span>${feature}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                <button class="download-btn w-full py-3 text-lg" onclick="downloadApp('${app.name}')">
+                    Download ${app.name}
+                </button>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('appModal');
+            modal.classList.remove('show');
+        }
+
+        function downloadApp(appName) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = `✅ ${appName} download started!`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+
+            closeModal();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Search functionality
+        document.getElementById('searchBar').addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderApps();
+        });
+
+        // Category filter
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCategory = e.target.dataset.category;
+                renderApps();
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('appModal').addEventListener('click', (e) => {
+            if (e.target.id === 'appModal') {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        renderApps();
+        renderTrending();
+        renderNewArrivals();
+    </script>
+</body>
+</html>
+```
